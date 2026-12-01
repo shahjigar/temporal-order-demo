@@ -1,0 +1,18 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: temporal-order-demo
+  temporal:
+    namespace: default
+    connection:
+      target: localhost:7233
+    workers-auto-discovery:
+      packages:
+        - com.example.orders
+
+logging:
+  level:
+    com.example.orders: INFO
+    io.temporal: WARN
