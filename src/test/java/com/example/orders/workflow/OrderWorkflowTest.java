@@ -122,6 +122,24 @@ class OrderWorkflowTest {
     }
 
     @Test
+    void captureFailingAllRetriesRollsBackEveryEarlierStep() {
+        chaos.setCaptureFailNTimes(3);
+
+        OrderState result = run("o-capture-fail");
+
+        assertThat(result.status).isEqualTo(OrderStatus.FAILED);
+        assertThat(result.failureReason).contains("capture");
+        Ledger.OrderSummary s = ledger.summaryFor("o-capture-fail");
+        assertThat(s.authorizations()).isEqualTo(1);
+        assertThat(s.captures()).isZero();
+        assertThat(s.voids()).isEqualTo(1);
+        assertThat(s.labelsCreated()).isEqualTo(1);
+        assertThat(s.labelsCancelled()).isEqualTo(1);
+        assertThat(s.unitsReleased()).isEqualTo(s.unitsReserved());
+        assertThat(inventory.activeReservations()).isZero();
+    }
+
+    @Test
     void shippingTimeoutAfterLabelCreatedDoesNotCreateSecondLabel() {
         chaos.setShippingTimeoutsRemaining(1);
         chaos.setShippingIdempotencySupported(false);

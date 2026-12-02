@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 public class ChaosConfig {
 
     private int paymentFailNTimes;
+    private int captureFailNTimes;
     private boolean paymentDecline;
     private boolean inventoryOutOfStock;
     private int shippingTimeoutsRemaining;
@@ -20,6 +21,7 @@ public class ChaosConfig {
 
     public synchronized void reset() {
         paymentFailNTimes = 0;
+        captureFailNTimes = 0;
         paymentDecline = false;
         inventoryOutOfStock = false;
         shippingTimeoutsRemaining = 0;
@@ -32,6 +34,14 @@ public class ChaosConfig {
     synchronized boolean consumePaymentFailure() {
         if (paymentFailNTimes > 0) {
             paymentFailNTimes--;
+            return true;
+        }
+        return false;
+    }
+
+    synchronized boolean consumeCaptureFailure() {
+        if (captureFailNTimes > 0) {
+            captureFailNTimes--;
             return true;
         }
         return false;
@@ -55,6 +65,9 @@ public class ChaosConfig {
 
     public synchronized int getPaymentFailNTimes() { return paymentFailNTimes; }
     public synchronized void setPaymentFailNTimes(int v) { paymentFailNTimes = v; }
+
+    public synchronized int getCaptureFailNTimes() { return captureFailNTimes; }
+    public synchronized void setCaptureFailNTimes(int v) { captureFailNTimes = v; }
 
     public synchronized boolean isPaymentDecline() { return paymentDecline; }
     public synchronized void setPaymentDecline(boolean v) { paymentDecline = v; }

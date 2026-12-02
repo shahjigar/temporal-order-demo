@@ -20,7 +20,7 @@ final class OrderActivityOptions {
                     .setInitialInterval(Duration.ofSeconds(1))
                     .setBackoffCoefficient(2.0)
                     .setMaximumInterval(Duration.ofSeconds(10))
-                    .setMaximumAttempts(5)
+                    .setMaximumAttempts(3)
                     .setDoNotRetry(PaymentDeclinedException.class.getName())
                     .build())
             .build();

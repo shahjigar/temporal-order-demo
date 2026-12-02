@@ -54,6 +54,9 @@ public class MockPaymentGateway {
     }
 
     public synchronized void capture(String idempotencyKey, String orderId, String authId) {
+        if (chaos.consumeCaptureFailure()) {
+            throw new IllegalStateException("payment gateway 503 Service Unavailable (capture)");
+        }
         AuthState state = s.authStates.get(authId);
         if (state == AuthState.CAPTURED) {
             ledger.record(orderId, "payment", "IDEMPOTENT_REPLAY", "capture " + authId);

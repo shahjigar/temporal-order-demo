@@ -69,6 +69,14 @@ curl -s -X POST localhost:8080/orders -H 'content-type: application/json' -d '{"
 curl -s localhost:8080/ledger/A400 | jq          # AUTHORIZED then VOIDED, nothing captured
 ```
 
+**4b. Capture keeps failing (full rollback)**
+```bash
+curl -s -X POST localhost:8080/chaos -H 'content-type: application/json' -d '{"captureFailNTimes":3}'
+curl -s -X POST localhost:8080/orders -H 'content-type: application/json' -d '{"orderId":"A450"}'
+curl -s localhost:8080/ledger/A450 | jq          # LABEL_CANCELLED, RELEASED, VOIDED; nothing captured
+```
+Capture is the last step, so payment is authorized, stock is reserved, and a label exists by the time it runs. After 3 failed attempts, the saga undoes all three in reverse order.
+
 **5. Shipping timed out after it may already have created a label (the follow-up question)**
 ```bash
 curl -s -X POST localhost:8080/chaos -H 'content-type: application/json' \
