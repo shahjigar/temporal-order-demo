@@ -15,12 +15,19 @@ import io.temporal.common.RetryOptions;
 final class OrderActivityOptions {
 
     static final ActivityOptions PAYMENT = ActivityOptions.newBuilder()
+            // One attempt must finish within 10s (gateway call + processing). If it hangs, Temporal fails
+            // this attempt and retries according to RetryOptions below.
             .setStartToCloseTimeout(Duration.ofSeconds(10))
             .setRetryOptions(RetryOptions.newBuilder()
+                    // Wait 1s before the first retry after a retryable failure (timeout, 5xx, network).
                     .setInitialInterval(Duration.ofSeconds(1))
+                    // Exponential backoff: 1s, then 2s, then 4s... (interval * coefficient each retry).
                     .setBackoffCoefficient(2.0)
+                    // Cap backoff so a later retry never waits more than 10s between attempts.
                     .setMaximumInterval(Duration.ofSeconds(10))
+                    // At most 3 tries total (1 original + 2 retries). Then the workflow sees ActivityFailure.
                     .setMaximumAttempts(3)
+                    // Card declined is a business rejection, not a transient error — fail immediately, no retry.
                     .setDoNotRetry(PaymentDeclinedException.class.getName())
                     .build())
             .build();
