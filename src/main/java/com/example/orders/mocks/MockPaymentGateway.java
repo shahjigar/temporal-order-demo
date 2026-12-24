@@ -39,6 +39,14 @@ public class MockPaymentGateway {
         if (chaos.isPaymentDecline()) {
             throw new PaymentDeclinedException("card declined: insufficient funds");
         }
+        
+        //sleep for 11 seconds to simulate a slow payment gateway and payment auth failure
+        //try {
+        // Thread.sleep(11000);
+        // } catch (InterruptedException e) {
+        //     throw new RuntimeException(e);
+        // }
+
         String existing = s.authIdByIdempotencyKey.get(idempotencyKey);
         if (existing != null) {
             ledger.record(orderId, "payment", "IDEMPOTENT_REPLAY", "authorize -> " + existing);
